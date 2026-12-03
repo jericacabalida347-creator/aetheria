@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4effb" />
+  <meta name="description" content="Aetheria is a fairy-inspired weather and air quality dashboard powered by Open-Meteo." />
+  <title>Aetheria — The Enchanted Sky Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Aetheria home"><span class="brand-mark">✧</span><span>AETHERIA</span></a>
+    <span class="top-note">THE ENCHANTED SKY JOURNAL</span>
+    <span class="live-pill"><i></i> LIVE FORECAST</span>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">A LITTLE MAGIC IN EVERY FORECAST</p>
+        <h1>Where the Sky<br><em>Meets Magic.</em></h1>
+        <p class="hero-description">A gentle look at the weather above and the air around us. Explore the changing sky in your city.</p>
+        <div class="hero-controls">
+          <label class="select-wrap"><span>YOUR LOCATION</span>
+            <select id="citySelect" aria-label="Choose a city">
+              <option value="cdo">Cagayan de Oro</option>
+              <option value="iligan">Iligan City</option>
+              <option value="davao">Davao City</option>
+            </select>
+          </label>
+          <label class="select-wrap range-select"><span>VIEW</span>
+            <select id="rangeSelect" aria-label="Choose chart time range">
+              <option value="24">Next 24 hours</option>
+              <option value="72">Next 3 days</option>
+              <option value="120">Next 5 days</option>
+            </select>
+          </label>
+          <button id="refreshBtn" class="refresh-button" type="button" title="Refresh forecast">↻ <span>Refresh</span></button>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="moon"></div><span class="star star-a">✦</span><span class="star star-b">✧</span><span class="star star-c">✦</span>
+        <div class="hill hill-back"></div><div class="hill hill-front"></div>
+        <div class="fairy-orb">✧</div>
+      </div>
+    </section>
+
+    <div id="statusMessage" class="status-message" role="status">Gathering today's sky readings…</div>
+
+    <section class="section-heading">
+      <div><p class="eyebrow">YOUR SKY AT A GLANCE</p><h2>Today's atmosphere</h2></div>
+      <p id="updatedAt" class="updated-at">Waiting for latest data</p>
+    </section>
+
+    <section class="summary-grid">
+      <article class="summary-card temperature-card">
+        <div class="card-top"><span class="metric-icon">☼</span><span class="metric-label">AIR TEMPERATURE</span></div>
+        <div class="metric-value"><span id="currentTemp">—</span><small>°C</small></div>
+        <p id="feelsLike" class="metric-foot">Feels like —</p>
+      </article>
+      <article class="summary-card air-card">
+        <div class="card-top"><span class="metric-icon">❋</span><span class="metric-label">PM2.5 PARTICLES</span></div>
+        <div class="metric-value"><span id="currentPm25">—</span><small>µg/m³</small></div>
+        <p id="airNote" class="metric-foot">Fine particulate matter</p>
+      </article>
+      <article class="summary-card humidity-card">
+        <div class="card-top"><span class="metric-icon">☁</span><span class="metric-label">RELATIVE HUMIDITY</span></div>
+        <div class="metric-value"><span id="currentHumidity">—</span><small>%</small></div>
+        <p class="metric-foot">Moisture in the air</p>
+      </article>
+    </section>
+
+    <section class="section-heading chart-heading">
+      <div><p class="eyebrow">FOLLOW THE LITTLE DETAILS</p><h2>Sky insights</h2></div>
+      <span class="chart-caption">Live data · <span id="cityLabel">Cagayan de Oro</span></span>
+    </section>
+
+    <section class="charts-grid">
+      <article class="chart-card chart-wide">
+        <div class="chart-title-row"><div><span class="chart-number">01</span><h3>Temperature through time</h3><p>How warm or cool will the hours feel?</p></div><span class="chart-symbol">☼</span></div>
+        <div class="chart-wrap"><canvas id="temperatureChart" aria-label="Temperature line chart"></canvas></div>
+        <p class="chart-reason">Why this chart? A line chart makes changes over time easy to follow. Temperature is measured in degrees Celsius (°C).</p>
+      </article>
+      <article class="chart-card">
+        <div class="chart-title-row"><div><span class="chart-number">02</span><h3>Air quality particles</h3><p>Compare fine and coarse particle levels.</p></div><span class="chart-symbol">❋</span></div>
+        <div class="chart-wrap"><canvas id="airChart" aria-label="PM2.5 and PM10 line chart"></canvas></div>
+        <p class="chart-reason">Why this chart? Two lines make it easy to compare PM2.5 and PM10 concentrations, measured in µg/m³.</p>
+      </article>
+      <article class="chart-card">
+        <div class="chart-title-row"><div><span class="chart-number">03</span><h3>Warmth &amp; fine particles</h3><p>See how two measures change together.</p></div><span class="chart-symbol">✧</span></div>
+        <div class="chart-wrap"><canvas id="combinedChart" aria-label="Temperature and PM2.5 comparison chart"></canvas></div>
+        <p class="chart-reason">Why this chart? A dual-axis chart compares two different units over the same time labels without mixing their scales.</p>
+      </article>
+    </section>
+
+    <section class="insight-panel">
+      <div class="insight-icon">✧</div><div><p class="eyebrow">A NOTE FROM THE SKY</p><h2 id="insightTitle">Your daily sky note</h2><p id="insightText">Once the readings arrive, Aetheria will share a simple observation from the forecast.</p></div>
+    </section>
+
+    <footer>
+      <div class="footer-brand">✧ AETHERIA</div>
+      <p>Weather and air-quality estimates provided by Open-Meteo. This dashboard is for learning and general information, not an official health or emergency alert.</p>
+      <p class="footer-credit">Made with a little stardust · Data: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></p>
+    </footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
